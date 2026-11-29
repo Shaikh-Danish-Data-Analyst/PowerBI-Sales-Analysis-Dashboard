@@ -1,0 +1,126 @@
+https://www.youtube.com/watch?v=v71YI0sm-TI&t=128s
+In this I use PowerBI, Execl, ChartGPT
+
+Open Power Bi--> Go to Execl File-->Add File--> Product Sales--> Tranformat Data
+Then I have Remove the Columns which are Contenting Null Values aur Dupleate Values.
+-----------------------------------AI --------------------------------------------
+Write this in ChartGPT--> Create Calender table with all columns and consider date columns from slaes table for min and max date
+
+Add Table in database
+-------------------------------------------------------
+Calendar=
+VAR MinDate=MINX(Sales, Sales[Date])
+VAR MaxDate=MAXX(Sales, Sales[Date])
+
+RETURN
+ADDCOLUMNS(
+	CALENDAR(MinDate, MaxDate),
+
+	-- Basic Date Info
+	"Year", YEAR([Date]),
+    	"Month Number", MONTH([Date]),
+   	"Month Name", FORMAT([Date], "MMMM"),
+	"Month Short", FORMAT([Date], "MMM"),
+   	 "Quarter", "Q" & FORMAT([Date], "Q"),
+    	"Year Quarter", YEAR([Date]) & " Q" & FORMAT([Date], "Q"),
+
+	--Week Info
+	"Week Number", WEEKNUM([Date], 2),
+    	"Day", DAY([Date]),
+    	"Day Name", FORMAT([Date], "dddd"),
+    	"Day Short", FORMAT([Date], "ddd"),
+    	"Day of Week Number", WEEKDAY([Date], 2),
+
+	--Month-Year
+	"Month Year", Format([Date], "MMM YYYY"),
+	"Month Year Sort", YEAR([Date]) * 100 + MONTH([Date]),
+
+	--Financial Year(Apr-Mar for India)
+	"Financial Year",
+		"FY " &
+		IF(
+			MONTH([Date]) >= 4,
+			YEAR([Date]) & "-" & RIGHT(YEAR([Date]) +1, 2),
+			YEAR([Date]) - 1 & "-" & RIGHT(YEAR([Date]), 2)
+		),
+
+	"Financial Quarter",
+		"FQ" &
+		SWITCH(
+			TRUE(),
+			MONTH([Date]) >= 4 && MONTH([Date]) <= 6, 1,
+			MONTH([Date]) >= 7 && MONTH([Date]) <= 9, 2,
+			MONTH([Date]) >= 10 && MONTH([Date]) <= 12, 3, 4
+		),
+
+	-- Flags
+	"Is weekend", IF(WEEKDAY([Date], 2) > 5, "Yes", "No"),
+	"Is Current Month",
+		IF(
+			YEAR([Date]) = YEAR(TODAY()) &&
+			MONTH([Date]) = MONTH(TODAY()),
+			"Yes",
+			"No"
+		),
+	"Is Current year",
+		IF(YEAR([Date]) = YEAR(TODAY()), "Yes", "No"),
+
+	-- Numeric Keys
+	"Date Key", FORMAT([Date], "YYYYMMDD"),
+	"Year Month Number", YEAR([Date]) * 100 + MONTH([Date])
+)
+-------------------------------------Relationship DataBase----------------------------------
+Now, Create the Relationship between Sales and Calendar
+By Date ==> many to one(*:1)
+----------------------------------------AI For Calculation----------------------------------
+Please Calculate the profit column and give me DAX function
+Date	Region	Product	Quantity	UnitPrice	StoreLocation	CustomerType	Discount	Salesperson	Total Sales	PaymentMethod	Promotion	Returned	OrderID	CustomerName	ShippingCost	OrderDate	DeliveryDate	RegionManager
+-----------------------------------------Add Columns----------------------------------------
+Add the Columns in Sales --> Profit = (Sales[Quantity]*Sales[UnitPrice]) - Sales[Discount] - Sales[ShippingCost] ---> Press Enter
+-----------------------------------------Add Table------------------------------------------
+Go to New Table--> Measure =  --> Press Enter
+--------------------------------------AI For Calculation----------------------------------
+Total Sales, Total profit, porfit margin%, Total Order and Average Order value need create measure for sales dashboard
+Go to New Measure --> Total Sales = SUM(Sales[Total Sales])--> Press Enter
+Go to New Measure --> Total Profit = SUM(Sales[Profit])--> Press Enter
+Go to New Measure --> Profit Margin % = DIVIDE([Total Profit], [Total Sales], 0)--> Press Enter
+Go to New Measure --> Total Orders = COUNT(Sales[OrderID])--> Press Enter
+Go to New Measure --> Average Order Value = DIVIDE([Total Sales], [Total Orders], 0) --> Press Enter
+Go to New Measure --> Sales Bar = SUM(Sales[Total Sales])--> Press Enter
+-----------------------------------------Textbox-----------------------------------------
+Go to Insert--> Text Box--> Sales Analysis Dashboard
+Go to Insert--> Text Box--> Track your Sales Performance Across All Regions
+
+Go to Insert--> Shapes--> 6 Rectangles, Effects [Background, Shadow, Visual Border==>On]
+Go to Insert--> 6 Text Box--> Total Sale, Total Profit, Profit Margin %, Total Orders, Average Order, Filters
+Go to Insert--> 6 Image Box
+Go to Visualizations--> 5 Cards--> Value--> Measure==> Total Sales, Total Profit, Profit Margin %, Total Orders, Average Order,
+Set Label-->Off, Border, Divider, Background--> Off, Total Orders, Average Order==>[Callout--> Cards==>Total Order, Value-->Display Units==>None]
+
+Add Area Chart--> X-axis==> Month Year, Y-axis==> Total Sales, Short--> Month Year By Month Name
+Filters--> Filter type==> Top N, Top==>6, By Value==>Average of Month Years, Sort By--> Month Year, Sort Ascending
+Add Area Chart--> X-axis==> Month Year, Y-axis==> Total Profit, Short--> Month Year By Month Name
+Filters--> Filter type==> Top N, Top==>6, By Value==>Average of Month Years, Sort By--> Month Year, Sort Ascending
+Add Area Chart--> X-axis==> Month Year, Y-axis==> Profit Margin %, Short--> Month Year By Month Name
+Filters--> Filter type==> Top N, Top==>6, By Value==>Average of Month Years, Sort By--> Month Year, Sort Ascending
+Add Area Chart--> X-axis==> Month Year, Y-axis==> Total Orders, Short--> Month Year By Month Name
+Filters--> Filter type==> Top N, Top==>6, By Value==>Average of Month Years, Sort By--> Month Year, Sort Ascending
+Add Area Chart--> X-axis==> Month Year, Y-axis==> Average Order, Short--> Month Year By Month Name
+Filters--> Filter type==> Top N, Top==>6, By Value==>Average of Month Years, Sort By--> Month Year, Sort Ascending
+
+Add Area Chart--> X-axis==> Month Year, Y-axis==> Total Profit, Total Sales, Set--> x-axis==>Title-->Off, y-axis==> title-->Off, Title--> Sales trend, Marked-->On
+Filters--> Filter type==> Top N, Top==>12, By Value==>Average of Month Years, Effects [Background, Shadow, Visual Border==>On]
+
+Add Matrix --> Rows==> Region, Value==> Sales Bar, Total Sales, Set--> Cell Elements==>Series-->SalesBar, Data Bars-->On, Column Subtotals==>Off, Row Subtotals==>Off, Specific Column--> Series==>[Header, Subtotals, Total, Value]-->On, Grid-->Options==> RowPadding->10, Effects [Background, Shadow, Visual Border==>On]
+
+Add Clustered bar chart--> X-axis==> Total Sales, Y-axis==> Product, Set--> x-axis==>Title-->Off, y-axis==> title-->Off, Title--> Total Sales by Product, Value-->Title==>Off, Label==>On, Effects [Background, Shadow, Visual Border==>On]
+
+Add Donut Chart--> Legend==> PaymentMethod, Values==>Sum of Total Sales, Set--> [Legend, Detail Labels, Center Value]==>On, Effects [Background, Shadow, Visual Border==>On]
+
+Add Matrix --> Rows==> Salesperson, Value==> Total Sales, Total Profit, Profit Margin%, Set--> Value==>Size, Column Headers==>Size, Row Headers==>Size, Effects [Background, Shadow, Visual Border==>On]
+
+Add Slicer--> Field==>Region, Set-->Slicer Style==>Dropdown, Backgroud==>Color, Effects-->Background==>Color
+Add Slicer--> Field==>Product, Set-->Slicer Style==>Dropdown, Backgroud==>Color, Effects-->Background==>Color
+Add Slicer--> Field==>PaymentMethod, Set-->Slicer Style==>Dropdown, Backgroud==>Color, Effects-->Background==>Color
+Add Slicer--> Field==>Salesperson, Set-->Slicer Style==>Dropdown, Backgroud==>Color, Effects-->Background==>Color
+Add Slicer--> Field==>StoreLocation, Set-->Slicer Style==>Dropdown, Backgroud==>Color, Effects-->Background==>Color
